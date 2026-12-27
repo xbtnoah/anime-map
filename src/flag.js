@@ -1,0 +1,40 @@
+import * as THREE from 'three';
+// The country as thousands of small columns. The whole flag ripples in the wind, and the blocks under the cursor jump up and send rings around.
+// It lives on its own canvas above the map, so the map itself does not have to be redrawn for every frame.
+const VS=`attribute vec4 aP;attribute vec3 aC;uniform float t,sink,grow;uniform vec3 mouse;uniform vec4 tr[10];varying vec3 vN,vC;varying float vH,vTop,vD,vL,vS;varying vec2 vU;
+void main(){vec2 p=aP.xy;float w=dot(p,vec2(.8,.6));float a1=w*.15-t*1.55,a2=w*.062+p.y*.05-t*.8;float idle=(sin(a1)*.7+sin(a2)*.8+1.5)*.8;float slope=cos(a1)*.6+cos(a2)*.4;
+ float d=distance(p,mouse.xy),dome=exp(-d*d/95.)*mouse.z;float ring=0.;for(int i=0;i<10;i++){float a=tr[i].z;if(a<2.2){float q=distance(p,tr[i].xy)-a*20.;ring+=exp(-q*q/7.)*exp(-a*1.9)*tr[i].w;}}
+ float tower=aP.w*(1.+dome*.55);float land=.35+aP.z+idle+ring*2.1+dome*11.*(.5+.8*aC.z)-exp(-(d-17.)*(d-17.)/30.)*mouse.z*1.1;float h=max(.05,(land+tower*grow)*(1.-sink));
+ vec3 q=position;float top=step(.5,q.z);q.xy*=.985;q.xy+=p;q.z=top*h;vN=normal;vH=h;vTop=top;vD=clamp(dome+ring*.55,0.,1.);vL=slope;vS=aC.z;vU=vec2(uv.x,top*h);vC=vec3(aC.x,aC.y,aP.w);gl_Position=projectionMatrix*vec4(q,1.);}`;
+const FS=`precision highp float;uniform float sink,t,px;varying vec3 vN,vC;varying float vH,vTop,vD,vL,vS;varying vec2 vU;
+void main(){float sh=clamp(vC.y*.8+.22+vL*.2+vD*.3,0.,1.2);vec3 wh=mix(vec3(.66,.63,.82),vec3(1.,.985,.965),sh),rd=mix(vec3(.50,.02,.19),vec3(.92,.10,.18),sh);vec3 c=mix(wh,rd,vC.x);
+ if(vN.z>.5){c+=vC.z>0.?.05:0.;c+=mix(vec3(.10,.04,-.10),vec3(.12,.34,.16),vC.x)*vD;}
+ else{float l=.60+.30*max(0.,dot(vN.xy,normalize(vec2(-.8,.5))));float g=smoothstep(-.6,1.6,vU.y)*.35+.65;c*=l*g;c=mix(c,c*vec3(.86,.84,1.08),.5);
+  if(vC.z>0.&&px>9.){vec2 u=vec2(vU.x*2.,vU.y*2.2);vec2 f=fract(u);float on=step(.25,f.x)*step(f.x,.75)*step(.25,f.y)*step(f.y,.72)*step(1.,vU.y);float r=fract(sin(dot(floor(u)+vS*91.,vec2(12.9,78.2)))*43758.5);c=mix(c,vec3(1.,.83,.5),on*step(.45-.45*vD,r)*smoothstep(9.,14.,px)*.9);}}
+ float al=1.-smoothstep(.35,1.,sink);gl_FragColor=vec4(c*al,al);}`;
+export class Flag{
+ constructor(map,D,cfg,data,before){this.map=map;this.cfg=cfg;const c=this.c=document.createElement('canvas');c.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';before.before(c);
+  this.r=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true,powerPreference:'high-performance'});this.r.outputColorSpace=THREE.LinearSRGBColorSpace;this.r.setClearColor(0,0);this.pr=Math.min(devicePixelRatio||1,1.5);
+  const s=this.s=data.s,U=this.U={t:{value:0},sink:{value:0},grow:{value:1},px:{value:5},mouse:{value:new THREE.Vector3(1e4,1e4,0)},tr:{value:Array.from({length:10},()=>new THREE.Vector4(1e4,1e4,9,0))}};
+  const cells=new Map();const key=(a,b)=>a*131072+b;const raw=Uint8Array.from(atob(data.d),x=>x.charCodeAt(0));for(let i=0;i<raw.length;i+=6){const a=raw[i]*256+raw[i+1],b=raw[i+2]*256+raw[i+3];cells.set(key(a,b),{a:a+data.a,b:b+data.b,e:raw[i+4]*20,l:raw[i+5]/255,n:0})}
+  const my=la=>(1-Math.asinh(Math.tan(la*Math.PI/180))/Math.PI)/2;D.forEach((t,k)=>t.pts.forEach((p,i)=>{const x=(p[3]+180)/360,y=my(p[2]);if(cfg.keep&&!cfg.keep(p))return;const row=Math.round(y*s/.87),cx=Math.round(x*s-(row&1?.5:0)),K=key(cx-data.a,row-data.b);let q=cells.get(K);if(!q)cells.set(K,q={a:cx,b:row,e:0,l:.8,n:0});q.n++;const r=cfg.rank(k,i);if(q.r===undefined||r<q.r){q.r=r;q.k=k;q.i=i}}));
+  const L=this.L=[...cells.values()],n=L.length;this.O=[data.a+data.w/2,(data.b+data.h/2)*.87];const P=new Float32Array(n*4),C=new Float32Array(n*3);
+  const kz=2.6/(40075016*Math.cos(36*Math.PI/180))*s;this.kz=kz;L.forEach((q,i)=>{q.x=q.a+(q.b&1?.5:0)-this.O[0];q.y=q.b*.87-this.O[1];q.h=q.n?.55+Math.min(10,Math.pow(q.n,.6)*.62):0;q.z=q.e*kz;P.set([q.x,q.y,q.z,q.h],i*4);const mx=(q.x+this.O[0])/s,mY=(q.y+this.O[1])/s;const v=Math.sin(i*127.1+q.b*311.7)*43758.5453;C.set([cfg.sun&&Math.hypot(mx-cfg.sun[0],mY-cfg.sun[1])<cfg.sun[2]?1:0,q.l,v-Math.floor(v)],i*3)});
+  const v=[],nn=[],uv=[];const R=.578;const at=i=>[Math.sin(i*Math.PI/3)*R,Math.cos(i*Math.PI/3)*R];for(let i=0;i<6;i++){const A=at(i),B=at(i+1);if(i<4){}v.push(0,0,1,...A,1,...B,1);nn.push(0,0,1,0,0,1,0,0,1);uv.push(0,0,0,0,0,0);const m=[(A[0]+B[0]),(A[1]+B[1])],l=Math.hypot(...m),N=[m[0]/l,m[1]/l,0];v.push(...A,0,...B,0,...B,1,...A,0,...B,1,...A,1);for(let j=0;j<6;j++)nn.push(...N);uv.push(0,0,1,0,1,1,0,0,1,1,0,1)}
+  const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nn,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('aP',new THREE.InstancedBufferAttribute(P,4));g.setAttribute('aC',new THREE.InstancedBufferAttribute(C,3));g.instanceCount=n;
+  const m=new THREE.Mesh(g,new THREE.ShaderMaterial({vertexShader:VS,fragmentShader:FS,uniforms:U,side:THREE.DoubleSide,transparent:true,premultipliedAlpha:true,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor}));m.frustumCulled=false;this.sc=new THREE.Scene();this.sc.add(m);this.cam=new THREE.Camera();this.cam.matrixAutoUpdate=false;
+  this.T=L.filter(q=>q.n);this.on=1;this.ti=0;this.lm=[1e4,1e4];this.aim=[1e4,1e4,0];this.t0=this.last=performance.now();this.still=matchMedia('(prefers-reduced-motion:reduce)').matches;this.size();addEventListener('resize',()=>this.size());map.on('move',()=>{this.pk=0});this.fr=[];this.loop=this.loop.bind(this);requestAnimationFrame(this.loop)}
+ size(){const w=this.map.getContainer().clientWidth||innerWidth,h=this.map.getContainer().clientHeight||innerHeight;this.r.setPixelRatio(this.pr);this.r.setSize(w,h,false);this.w=w;this.h=h;this.pk=0}
+ mat(){const M=this.map.__M;if(!M)return 0;const s=1/this.s;this.cam.projectionMatrix.fromArray(M).multiply(new THREE.Matrix4().makeTranslation(this.O[0]*s,this.O[1]*s,0).scale(new THREE.Vector3(s,s,s)));this.cam.projectionMatrixInverse.copy(this.cam.projectionMatrix).invert();return 1}
+ // the cursor as a point on the ground, in columns
+ move(x,y){const p=this.map.unproject([x,y]);const mx=(p.lng+180)/360*this.s-this.O[0],mY=(1-Math.asinh(Math.tan(p.lat*Math.PI/180))/Math.PI)/2*this.s-this.O[1];this.aim=[mx,mY,1];const d=Math.hypot(mx-this.lm[0],mY-this.lm[1]);if(d>5.5){if(d<60)this.ripple(mx,mY,Math.min(1,.35+d/18));this.lm=[mx,mY]}}
+ ripple(x,y,f){const v=this.U.tr.value[this.ti++%10];v.set(x,y,0,f)}
+ tap(){this.ripple(this.aim[0],this.aim[1],2.4)}
+ leave(){this.aim[2]=0}
+ pick(x,y,r){if(!this.mat())return null;if(!this.pk){const e=this.cam.projectionMatrix.elements;const f=(q,z)=>{const W=e[3]*q.x+e[7]*q.y+e[11]*z+e[15];return[((e[0]*q.x+e[4]*q.y+e[8]*z+e[12])/W+1)/2*this.w,(1-(e[1]*q.x+e[5]*q.y+e[9]*z+e[13])/W)/2*this.h]};for(const q of this.T){const a=f(q,q.z),b=f(q,q.z+q.h+1);q.p=[a[0],a[1],b[0],b[1]]}this.pk=1}
+  let b=null,bd=r;for(const q of this.T){const[ax,ay,bx,by]=q.p,dx=bx-ax,dy=by-ay,u=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy||1)));const d=Math.hypot(ax+dx*u-x,ay+dy*u-y)-Math.min(3,q.h*.4);if(d<bd){bd=d;b=q}}return b&&{k:b.k,i:b.i,d:bd}}
+ loop(n){requestAnimationFrame(this.loop);const dt=Math.min(.05,(n-this.last)/1000),raw=n-this.last;this.last=n;const z=this.map.getZoom();const k=Math.max(0,Math.min(1,(z-this.cfg.z0-1.05)/.6));const vis=this.on&&k<1;if(vis!==this.vis){this.c.style.visibility=vis?'visible':'hidden';this.vis=vis}if(!vis||document.hidden||!this.mat())return;
+  const U=this.U;if(!this.still)U.t.value+=dt;U.sink.value=k;U.px.value=5.5*2**(z-this.cfg.z0);const m=U.mouse.value,e=1-Math.exp(-dt*13);if(m.z<.02||m.x>9e3){m.x=this.aim[0];m.y=this.aim[1]}m.x+=(this.aim[0]-m.x)*e;m.y+=(this.aim[1]-m.y)*e;m.z+=(this.aim[2]-m.z)*(1-Math.exp(-dt*7));for(const v of U.tr.value)v.z+=dt;
+  this.r.render(this.sc,this.cam);this.drawn=1;
+  if(raw<200){this.fr.push(raw);if(this.fr.length>=50){this.fr.sort((a,b)=>a-b);const md=this.fr[25];this.fr=[];if(md>24&&this.pr>.7){this.pr=Math.max(.7,this.pr*.8);this.size()}}}}
+}

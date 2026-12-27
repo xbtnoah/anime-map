@@ -24,3 +24,4 @@ async function paint(z,x,y,FL){const T=await Promise.all([dem(z,x,y),dem(z,x-1,y
   if(flag&&h>.2){const inn=mk?mk[(j*S+i)*4+3]/255:0;const sun=cl(nx*-.74+ny*-.10+nz*.64),sh=cl((sun-.18)*1.55);const gx=(wx+u)*Math.pow(2,8-z),gy=(wy+v)*Math.pow(2,8-z);const r=Math.hypot(gx-CX,gy-CY)/CR,ed=cl((1-r)*CR/(Math.pow(2,8-z)*1.2)+.5);const wh=mix([158,152,204],[255,251,246],sh),rd=mix([112,4,52],[226,24,46],sh);const fl=mix(wh,rd,ed);const g2=.55+.45*sh;const fo=[46*g2+14,74*g2+16,140*g2+20];k=mix(fo,fl,inn)}
   const o=(j*S+i)*4;d[o]=k[0];d[o+1]=k[1];d[o+2]=k[2];d[o+3]=255}
  g.putImageData(im,0,0);const b=await c.convertToBlob({type:'image/webp',quality:.92});return b.arrayBuffer()}
+export{paint,dem,vn};
