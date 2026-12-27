@@ -33,6 +33,8 @@ export class Flag{
  leave(){this.aim[2]=0}
  pick(x,y,r){if(!this.mat())return null;if(!this.pk){const e=this.cam.projectionMatrix.elements;const f=(q,z)=>{const W=e[3]*q.x+e[7]*q.y+e[11]*z+e[15];return[((e[0]*q.x+e[4]*q.y+e[8]*z+e[12])/W+1)/2*this.w,(1-(e[1]*q.x+e[5]*q.y+e[9]*z+e[13])/W)/2*this.h]};for(const q of this.T){const a=f(q,q.z),b=f(q,q.z+q.h+1);q.p=[a[0],a[1],b[0],b[1]]}this.pk=1}
   let b=null,bd=r;for(const q of this.T){const[ax,ay,bx,by]=q.p,dx=bx-ax,dy=by-ay,u=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy||1)));const d=Math.hypot(ax+dx*u-x,ay+dy*u-y)-Math.min(3,q.h*.4);if(d<bd){bd=d;b=q}}return b&&{k:b.k,i:b.i,d:bd}}
+ // where a fall from the sky should end: the liveliest place around the cursor, not a lonely field
+ best(x,y,r){if(!this.pick(x,y,1)&&!this.pk)return null;let b=null,bs=0;for(const q of this.T){const d=Math.hypot(q.p[0]-x,q.p[1]-y);if(d>r)continue;const s=(Math.sqrt(q.n)+(q.r<26?5:0))/(1+d/13);if(s>bs){bs=s;b=q}}return b&&{k:b.k,i:b.i}}
  loop(n){requestAnimationFrame(this.loop);const dt=Math.min(.05,(n-this.last)/1000),raw=n-this.last;this.last=n;const z=this.map.__hold?this.cfg.z0:this.map.getZoom();const k=Math.max(0,Math.min(1,(z-this.cfg.z0-1.05)/.6));const vis=this.on&&k<1;if(vis!==this.vis){this.c.style.visibility=vis?'visible':'hidden';this.vis=vis}if(!vis||document.hidden||!this.mat())return;
   const U=this.U;if(!this.still)U.t.value+=dt;U.sink.value=k;U.px.value=5.5*2**(z-this.cfg.z0);const m=U.mouse.value,e=1-Math.exp(-dt*13);if(m.z<.02||m.x>9e3){m.x=this.aim[0];m.y=this.aim[1]}m.x+=(this.aim[0]-m.x)*e;m.y+=(this.aim[1]-m.y)*e;m.z+=(this.aim[2]-m.z)*(1-Math.exp(-dt*7));for(const v of U.tr.value)v.z+=dt;
   this.r.render(this.sc,this.cam);this.drawn=1;
