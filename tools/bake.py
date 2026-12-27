@@ -17,6 +17,8 @@ for t in D:
 TIT={'CLANNAD':'Clannad','叛逆の物語':'Madoka Magica: Rebellion','始まりの物語':'Madoka Magica: Beginnings','メイドラゴンS':"Miss Kobayashi's Dragon Maid S",'負荷領域':'Steins;Gate: Load Region of Déjà Vu','プラスティック・メモリーズ':'Plastic Memories','レゼ篇':'Chainsaw Man: Reze Arc','3月のライオン 第2':'March Comes In Like a Lion 2','魔術の禁書目録Ⅱ':'A Certain Magical Index II','魔術の禁書目録Ⅲ':'A Certain Magical Index III','I.presage':"Fate/stay night: Heaven's Feel I",'III.spring':"Fate/stay night: Heaven's Feel III",'GOSICK':'Gosick','俯瞰風景':'The Garden of Sinners 1','殺人考察':'The Garden of Sinners 2','暗殺教室 第2':'Assassination Classroom 2','夢∞みた':'BanG Dream!','ゆめ∞みた':'BanG Dream! Yume Mita','超電磁砲 OVA':'A Certain Scientific Railgun OVA','銀の匙':'Silver Spoon','古見さん':"Komi Can't Communicate 2",'ゆるゆり さん':'YuruYuri 3'}
 for t in D:
     if not t.get('en'):t['en']=next((v for k,v in TIT.items() if k in t['jp']),'')
+for t in D:
+    if t['en']=='JUJUTSU KAISEN Season 2':t['en']='Jujutsu Kaisen'
 JAPAN=lambda p:24<p[2]<46 and 122.9<p[3]<146.2 and not(p[2]>33.2 and p[3]<129) 
 JUNK=re.compile('封面|补截图|海报|截图|圣地巡礼图|test|イラスト|ポスター|未確定|不明')
 for t in D:t['pts']=[p for p in t['pts'] if JAPAN(p) and not JUNK.search(p[1])]
