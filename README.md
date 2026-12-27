@@ -16,6 +16,7 @@ Free, in your browser, on a computer or a phone. Nothing to install.
 |---|---|
 | Sweep the mouse over Japan | The land rises under it, and the windows light up |
 | Rest on a place | The map comes closer by itself |
+| Scroll in | One unbroken fall through the clouds to the street under your cursor |
 | Tap a tower, a pin or a show | You fly to the real place |
 | Search `kyoto station`, `shibuya` or a show | Every matching place |
 | **Play all** | A tour of up to nine places from one show |

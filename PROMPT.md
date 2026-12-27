@@ -20,7 +20,9 @@ THE FIRST SCREEN
 MOVING AROUND
 - When the mouse rests on a place, the map glides closer by itself. When it leaves, the map glides back.
 - Closer still, the columns sink away and give place to round picture pins. Decide once, at load, from which zoom each pin shows, so hidden pins cost nothing.
-- A click flies there: pull down, pass through a layer of cloud, come out over the real neighbourhood.
+- The wheel is one unbroken move from the country down to the street. A few notches and the camera falls by itself to the place under the cursor, clouds rushing past the edges. Never cover the screen to load something: fetch the city tiles while still in the air, build the houses a few milliseconds per frame, and let them grow out of the ground. Scrolling back does the same in reverse.
+- A click flies there the same way.
+- Compile every shader before the first flight, behind a still picture, so nothing stutters in mid-air.
 
 THE NEIGHBOURHOOD
 - Raise the city from real OpenStreetMap building outlines. Small houses get tiled roofs, tall blocks get lit windows, add trees, power lines, trains on the rails and cars on the roads. Late afternoon light, long flat shadows, painterly colours.
