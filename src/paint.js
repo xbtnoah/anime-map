@@ -1,0 +1,3 @@
+import src from 'worker:paint';
+export function register(ml){const u=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));const n=Math.max(2,Math.min(6,(navigator.hardwareConcurrency||4)-1));const W=[],P=new Map();let q=0,id=0;for(let i=0;i<n;i++){const w=new Worker(u);w.onmessage=e=>{const p=P.get(e.data.id);P.delete(e.data.id);if(p)e.data.err?p[1](new Error(e.data.err)):p[0]({data:e.data.b})};W.push(w)}
+ml.addProtocol('paint',p=>{const[m,...r]=p.url.replace('paint://','').split('/');const[z,x,y]=r.map(Number);return new Promise((a,b)=>{P.set(++id,[a,b]);W[q++%n].postMessage({id,z,x,y,f:m==='flag'})})})}
