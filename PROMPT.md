@@ -13,11 +13,13 @@ THE FIRST SCREEN
 - The whole country in 3D, tilted, seen from high above, floating in a deep blue sea with soft clouds at the horizon.
 - The land is painted from real height data (AWS terrarium tiles). Mountains catch warm light and throw soft shadows. For Japan: white land, one red sun over the middle.
 - Places must be part of the picture, not dots on top of it. Group them in a hexagon grid and let columns rise out of the land in the colour of the land under them. Taller means more places. Two colours only.
+- The country is alive. Fill all the land with small hexagon columns, drawn in one call on the graphics card. A slow wave runs through them like wind through a flag. Under the cursor they rise into a hill of little buildings with lit windows, and rings spread out where it passed.
+- The first screen shows at once: ship a small picture of it, keep the sea and the land heights in the site, and load everything else after.
 - Four to nine white labels with a small round picture and the name, each with a thin beam down to its place. Labels never overlap and never cover the flag.
 
 MOVING AROUND
 - When the mouse rests on a place, the map glides closer by itself. When it leaves, the map glides back.
-- Up close, the columns turn into round picture pins. Decide once, at load, from which zoom each pin shows, so hidden pins cost nothing.
+- Closer still, the columns sink away and give place to round picture pins. Decide once, at load, from which zoom each pin shows, so hidden pins cost nothing.
 - A click flies there: pull down, pass through a layer of cloud, come out over the real neighbourhood.
 
 THE NEIGHBOURHOOD
